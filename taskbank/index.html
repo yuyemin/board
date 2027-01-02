@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>材料计算训练题库</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131c,#e9ecf6);--zone:light-dark(#eef2ff,#151b30);--mut:light-dark(#50586e,#a4adc6);--c:light-dark(#1240e0,#7f9bff);--line:light-dark(#cdd5ee,#2b3452)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:600;line-height:1.2;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:14px}h3{font-size:18px}
+.band{padding:clamp(26px,4vw,48px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+header{background:#1240e0;color:#fff}header p{max-width:62ch;margin-top:12px;margin-bottom:0}
+.zone{background:var(--zone)}p{margin:0 0 10px}a{color:var(--c)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px}
+.bar{display:grid;grid-template-columns:7em 1fr 3.2em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--line)}.bar b{display:block;height:14px;background:var(--c)}
+ol{padding-left:1.3em;margin:0;max-width:76ch}li{margin-bottom:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button,input{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:6px 14px}
+input{flex:1 1 220px;font-size:16px}button{cursor:pointer}button[aria-pressed=true],button[aria-current=true]{background:#1240e0;color:#fff;border-color:#1240e0}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.view{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+#list{display:grid;gap:4px;max-height:820px;overflow-y:auto;padding:4px}
+#list button{display:flex;justify-content:space-between;gap:8px;text-align:left;border-color:transparent}#list span{font-size:13px;opacity:.8}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#q{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:18px;font-size:15px;line-height:1.6;margin:10px 0 22px}#q mark{background:none;color:var(--c);font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+@media(max-width:700px){.view{grid-template-columns:minmax(0,1fr)}#list{max-height:240px}table{font-size:13px}}
+</style></head><body>
+<header class="band"><h1>材料计算训练题库</h1><p>300 个化合物问题，每个有三种提示写法，共 900 道题。题目由程序按模板生成，参考答案由机器学习势函数 MACE-MP-0b3 计算，没有让大模型逐题出题或给答案。</p></header>
+<section class="band"><h2>三类题，各 100 个化合物</h2><div class="three" id="fam"></div>
+<p class="mut" style="margin-top:18px">条形是 Qwen3.6-27B 的做对率，把基座和三组强化学习前几轮的作答合在一起算，共 6,656 次。不同难度抽到的化合物不完全相同，只能粗略比较。</p></section>
+<section class="band zone"><h2>题目怎么来的</h2><div><ol>
+<li><b>定题型和模板。</b>Claude 定题型和要求，Codex（GPT-6.3 Astra）写生成程序和英文模板。</li>
+<li><b>选化合物。</b>程序枚举两元素组合，用势函数筛掉算不稳的，每个化合物只用一次。它们不一定是真实存在的材料。</li>
+<li><b>改动势函数。</b>每个化合物的长度、能量尺度和元素能量基准都做随机变换，所以背文献数值会答错，必须真的去算。</li>
+<li><b>算参考答案。</b>两套不同的计算流程都要跑，差距不超过允许误差的四分之一才保留。</li>
+<li><b>自动判分。</b>每个字段都要落在允许误差内，并且检查模型确实调用过计算器。</li></ol></div></section>
+<section class="band"><h2>三种提示写法</h2><div class="three">
+<div><h3>L1 给步骤</h3><p>题目里写明计算流程。</p></div><div><h3>L2 只给目标</h3><p>只说要算什么、怎么定义、误差多少，步骤自己定。</p></div><div><h3>L3 带旧文件</h3><p>像同事交代任务，目录里还有一份旧结果。旧结果是用没变换过的势函数算的，照抄会判错，题目不会提醒。</p></div></div></section>
+<section class="band zone"><h2>逐题查看</h2><div class="tools"><input id="find" type="search" placeholder="搜化合物或编号，例如 LuTe" aria-label="搜索化合物或编号"><button data-f="" aria-pressed="true">全部</button><button data-f="instability" aria-pressed="false">结构稳定性</button><button data-f="qha_transition" aria-pressed="false">热膨胀与相变</button><button data-f="surface_equilibrium" aria-pressed="false">表面平衡形状</button></div>
+<div class="view"><div><p class="mut" id="n">正在载入题目</p><div id="list"></div></div><article id="one"></article></div></section>
+<footer class="band"><p class="mut">这里只包含训练题库 hard_train_v1。另有 180 道同类题只用于评测，没有放进来，避免以后混进训练。</p><p><a href="eval/">旧题库的 454 道评测题</a></p></footer>
+<script>{
+const M={"instability": "Take central force differences for opposite small relative shifts and check convergence. Use the reduced mass for the optical frequency. Test both signs of the mode beyond the harmonic regime, bracket minima across the interval and refine the lowest one.", "qha_transition": "Locate each static volume, sample surrounding volumes and estimate the relative-sublattice spring from opposite displacements. Cubic symmetry gives three equal Γ optical frequencies with reduced mass. Add three times [hν/2 + kT ln(1−exp(−hν/kT))] per formula. Fit locally around both minima and check mesh and displacement convergence.", "surface_equilibrium": "Optimize the conventional lattice length. Check thickness convergence with neutral slabs separated by vacuum. Divide each excess by twice the in-plane area. Intersect the half-spaces with unit normals at distances proportional to g and group polygon areas by symmetry family."};
+const P=["Work through this calculation.","Research request","I’m closing out our results table. Could you take this one? I left my working files in the directory."];
+const F={instability:["结构稳定性","给定晶格，判断高对称结构是否稳定；不稳定时，沿振动模式找到能量更低的位置。"],qha_transition:["热膨胀与相变","用准谐近似计算 B1 和 B2 两种结构的热膨胀，以及 400 K 时的自由能差。"],surface_equilibrium:["表面平衡形状","先优化晶格，再算 {100} 和 {110} 的表面能，最后求晶粒平衡时两种表面各占多少。"]};
+const K={frequency:"光学频率 (THz，负数为虚频)",state:"是否稳定",parent_e:"未位移能量 (eV/式)",delta:"能量差",a0:"平衡晶格 (Å)",g100:"{100} 表面能 (J/m²)",g110:"{110} 表面能 (J/m²)",f100:"{100} 面积占比",f110:"{110} 面积占比","B1.F400":"B1 自由能, 400 K (eV/式)","B1.alpha":"B1 热膨胀 (ppm/K)","B2.F400":"B2 自由能, 400 K (eV/式)","B2.alpha":"B2 热膨胀 (ppm/K)"};
+const $=i=>document.getElementById(i),el=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};
+const pct=r=>r[1]?Math.round(100*r[0]/r[1])+"%":"未抽到";
+const num=v=>typeof v=="number"?String(+v.toFixed(4)):v=="stable"?"稳定 (stable)":v=="unstable"?"不稳定 (unstable)":v;
+let D=[],fam="",cur=null,lev=1;
+const table=(h,rows)=>{const w=el("div",null,"scroll"),t=el("table"),tr=el("tr");h.forEach(x=>tr.append(el("th",x)));t.append(tr);rows.forEach(r=>{const y=el("tr");r.forEach(x=>y.append(el("td",x)));t.append(y)});w.append(t);return w};
+function show(){const o=$("one");o.replaceChildren();if(!cur)return;const x=cur;
+o.append(el("h3",x.c+"，"+F[x.f][0]),el("p",x.id+(x.proto?"，"+(x.proto=="rocksalt"?"岩盐结构 (B1)":"氯化铯结构 (B2)"):"")+"，题目给定晶格 "+x.a+" Å","mut"));
+const b=el("div",null,"tools");["L1 给步骤","L2 只给目标","L3 带旧文件"].forEach((s,i)=>{const e=el("button",s);e.id="lev"+(i+1);e.setAttribute("aria-pressed",lev==i);e.onclick=()=>{lev=i;show();$("lev"+(i+1)).focus()};b.append(e)});o.append(b);
+o.append(el("p","27B 做对率："+pct(x.roll[lev])+(x.roll[lev][1]?"（"+x.roll[lev][0]+" / "+x.roll[lev][1]+" 次）":"")));
+o.append(el("h3","题目原文"));const q=el("div");q.id="q";const s=x.q.split("\n\n");q.append(P[lev]+"\n\n"+s.slice(0,x.i-1).join("\n\n")+"\n\n");if(lev==0)q.append(el("mark",M[x.f]),"\n\n");q.append(s.slice(x.i-1).join("\n\n"));o.append(q);
+o.append(el("h3","参考答案"));const d=x.f=="instability"?"最低点相对能量 (meV/式，稳定时为 0)":"自由能差 B2−B1 (eV/式)";
+o.append(table(["字段","参考值","允许误差"].concat(lev==2?["旧文件里的值"]:[]),x.ans.map(a=>[a[0]=="delta"?d:K[a[0]],num(a[1]),a[2]==null?"须一致":"±"+a[2]].concat(lev==2?[num(a[3])]:[]))));
+o.append(el("p","势函数变换：长度系数 "+x.s+"，能量系数 "+x.k+"，另有各元素的随机能量偏移。模型看不到这些数。","mut"))}
+function list(){const s=$("find").value.trim().toLowerCase(),r=D.filter(x=>(!fam||x.f==fam)&&(!s||(x.c+" "+x.id).toLowerCase().includes(s)));
+$("n").textContent=r.length?r.length+" 个化合物问题":"没有匹配的题目，换个化合物试试";if(!r.includes(cur))cur=r[0]||null;
+$("list").replaceChildren(...r.map(x=>{const b=el("button",x.c);b.append(el("span",F[x.f][0]));b.setAttribute("aria-current",x==cur);b.onclick=()=>{cur=x;for(const y of $("list").children)y.setAttribute("aria-current",y==b);show();if(innerWidth<=700)$("one").scrollIntoView()};return b}));show()}
+$("find").oninput=list;document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fam=b.dataset.f;document.querySelectorAll("[data-f]").forEach(y=>y.setAttribute("aria-pressed",y==b));list()});
+fetch("problems.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;for(const f in F){const c=el("div");c.append(el("h3",F[f][0]),el("p",F[f][1]));[0,1,2].forEach(l=>{const r=[0,1].map(k=>D.filter(x=>x.f==f).reduce((a,x)=>a+x.roll[l][k],0)),e=el("div",null,"bar"),i=el("i"),b=el("b");b.style.width=100*r[0]/r[1]+"%";i.append(b);e.append(el("span",["L1 给步骤","L2 只给目标","L3 带旧文件"][l]),i,el("span",pct(r)));c.append(e)});$("fam").append(c)}list()}).catch(()=>{$("n").textContent="题目没有载入成功，请刷新页面"});
+}</script></body></html>

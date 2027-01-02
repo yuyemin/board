@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>材料计算评测题库</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131c,#e9ecf6);--zone:light-dark(#eef2ff,#151b30);--mut:light-dark(#50586e,#a4adc6);--c:light-dark(#1240e0,#7f9bff);--line:light-dark(#cdd5ee,#2b3452)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:600;line-height:1.2;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:14px}h3{font-size:18px}
+.band{padding:clamp(26px,4vw,48px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+header{background:#1240e0;color:#fff}header p{max-width:62ch;margin-top:12px;margin-bottom:0}
+.zone{background:var(--zone)}p{margin:0 0 10px}a{color:var(--c)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px}
+.bar{display:grid;grid-template-columns:7em 1fr 3.2em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--line)}.bar b{display:block;height:14px;background:var(--c)}
+ol{padding-left:1.3em;margin:0;max-width:76ch}li{margin-bottom:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button,input,select{font:inherit;color:inherit;min-height:44px;max-width:100%;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:6px 14px}
+input{flex:1 1 220px;font-size:16px}button{cursor:pointer}button[aria-pressed=true],button[aria-current=true]{background:#1240e0;color:#fff;border-color:#1240e0}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.view{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+#list{display:grid;gap:4px;max-height:820px;overflow-y:auto;padding:4px}
+#list button{display:flex;justify-content:space-between;gap:8px;text-align:left;border-color:transparent}#list span{font-size:13px;opacity:.8}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#q{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:18px;font-size:15px;line-height:1.6;margin:10px 0 22px}#q mark{background:none;color:var(--c);font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+@media(max-width:700px){.view{grid-template-columns:minmax(0,1fr)}#list{max-height:240px}table{font-size:13px}}
+</style></head><body>
+<header class="band"><h1>材料计算评测题库</h1><p>旧题库的 454 道评测题，共 8 种题型。题目由程序按模板生成，参考答案由机器学习势函数 MACE-MP-0b3 计算，不是实验值或 DFT 值。</p><p><a href="../" style="color:#fff">训练题库（900 道）</a></p></header>
+<section class="band"><h2>8 种题型的做对率</h2><div class="three" id="fam"></div>
+<p class="mut" style="margin-top:18px">Qwen3.6-27B 基座做了两遍，做对 318 和 317 道，条形取两遍平均。监督微调后的模型做了一遍，做对 443 道。</p></section>
+<section class="band zone"><h2>怎么读这些题</h2><div><ol>
+<li><b>两组材料。</b>227 道题的材料在训练题里出现过，另外 227 道的 21 种材料没有出现过。两组的题型相同。</li>
+<li><b>改动势函数。</b>每道题的长度、能量尺度和元素能量基准都做随机变换，所以背文献数值会答错。</li>
+<li><b>判分。</b>每个数值与参考值的差不能超过允许误差，并检查模型确实调用过计算器。</li>
+<li><b>去掉的题。</b>原有 463 道，其中 9 道的参考答案不唯一，没有计入，也没有放在这里。</li></ol></div></section>
+<section class="band"><h2>逐题查看</h2><div class="tools"><input id="find" type="search" placeholder="搜材料或编号，例如 KBr" aria-label="搜索材料或编号"><select id="fs" aria-label="题型"></select><select id="ss" aria-label="材料分组"><option value="">全部材料</option><option value="seen">训练里出现过</option><option value="heldout">训练里没出现过</option></select></div>
+<div class="view"><div><p class="mut" id="n">正在载入题目</p><div id="list"></div></div><article id="one"></article></div></section>
+<script>{
+const F={eos_cubic:["状态方程","求平衡晶格、能量和体积模量。"],elastic_cubic:["弹性常数","求立方晶体的 C11、C12 和 C44。"],phonon_point:["声子频率","求指定 q 点的全部简谐频率。"],polymorph_ranking:["多晶型稳定性","弛豫几种候选结构，比较能量高低。"],surface_energy:["表面能","按指定层数建表面模型，求表面能。"],adsorption_site:["吸附位与吸附能","比较几个吸附位，求最低的吸附能。"],vacancy_formation:["空位形成能","在指定超胞里求单个空位的形成能。"],vacancy_migration:["空位迁移势垒","求空位与近邻原子交换的能垒。"]};
+const K={a0_angstrom:"平衡晶格 (Å)",e0_eV_per_atom:"平衡能量 (eV/原子)",B0_GPa:"体积模量 (GPa)",C11_GPa:"C11 (GPa)",C12_GPa:"C12 (GPa)",C44_GPa:"C44 (GPa)",frequencies_THz:"频率 (THz)",most_stable:"最稳定结构",e_most_stable_eV_per_atom:"最稳定结构能量 (eV/原子)",surface_energy_J_per_m2:"表面能 (J/m²)",best_site:"最佳吸附位",e_ads_eV:"吸附能 (eV)",e_vacancy_eV:"空位形成能 (eV)",barrier_eV:"迁移势垒 (eV)"};
+const $=i=>document.getElementById(i),el=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};
+const num=v=>Array.isArray(v)?v.map(num).join("，"):typeof v=="number"?String(+v.toFixed(4)):String(v);
+const tol=a=>{if(a[4])return a[4].length>1?"只检查是否为合法选项":"须一致";const f=v=>"±"+(+(a[3]+a[2]*Math.abs(v)).toPrecision(2));return Array.isArray(a[1])?a[1].map(f).join("，"):f(a[1])};
+let D=[],calc="",cur=null;
+const table=(h,rows)=>{const w=el("div",null,"scroll"),t=el("table"),tr=el("tr");h.forEach(x=>tr.append(el("th",x)));t.append(tr);rows.forEach(r=>{const y=el("tr");r.forEach(x=>y.append(el("td",x)));t.append(y)});w.append(t);return w};
+function show(){const o=$("one");o.replaceChildren();if(!cur)return;const x=cur;
+o.append(el("h3",x.c+"，"+F[x.f][0]),el("p",x.id+"，"+(x.s=="seen"?"材料在训练里出现过":"材料在训练里没出现过"),"mut"));
+o.append(el("p","27B 基座两遍："+x.r.slice(0,2).map(v=>v?"对":"错").join("、")+"；微调后："+(x.r[2]?"对":"错")));
+o.append(el("h3","题目原文"));const q=el("div",x.q+"\n\n"+calc+"\n\n"+x.sub);q.id="q";o.append(q);
+o.append(el("h3","参考答案"),table(["字段","参考值","允许误差"],x.ans.map(a=>[K[a[0]]||a[0].replace("delta_meV_per_atom.","相对能量 (meV/原子) "),num(a[1]),tol(a)])));
+o.append(el("p","势函数变换：长度系数 "+x.u[0]+"，能量系数 "+x.u[1]+"，另有各元素的随机能量偏移。模型看不到这些数。","mut"))}
+function list(){const s=$("find").value.trim().toLowerCase(),f=$("fs").value,g=$("ss").value,r=D.filter(x=>(!f||x.f==f)&&(!g||x.s==g)&&(!s||(x.c+" "+x.id).toLowerCase().includes(s)));
+$("n").textContent=r.length?r.length+" 道题":"没有匹配的题目，换个材料试试";if(!r.includes(cur))cur=r[0]||null;
+$("list").replaceChildren(...r.map(x=>{const b=el("button",x.c);b.append(el("span",F[x.f][0]));b.setAttribute("aria-current",x==cur);b.onclick=()=>{cur=x;for(const y of $("list").children)y.setAttribute("aria-current",y==b);show();if(innerWidth<=700)$("one").scrollIntoView()};return b}));show()}
+$("fs").append(new Option("全部题型",""),...Object.keys(F).map(f=>new Option(F[f][0],f)));$("find").oninput=$("fs").onchange=$("ss").onchange=list;
+fetch("problems.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j.d;calc=j.calc[0];for(const f in F){const b=D.filter(x=>x.f==f),c=el("div");c.append(el("h3",F[f][0]+"，"+b.length+" 道"),el("p",F[f][1]));
+[["27B 基座",b.reduce((a,x)=>a+x.r[0]+x.r[1],0)/2],["微调后",b.reduce((a,x)=>a+x.r[2],0)]].forEach(([t,v])=>{const p=100*v/b.length,e=el("div",null,"bar"),i=el("i"),y=el("b");y.style.width=p+"%";i.append(y);e.append(el("span",t),i,el("span",Math.round(p)+"%"));c.append(e)});$("fam").append(c)}list()}).catch(()=>{$("n").textContent="题目没有载入成功，请刷新页面"});
+}</script></body></html>
